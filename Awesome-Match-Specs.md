@@ -61,3 +61,14 @@ multiple clauses.
 ```elixir
 Registry.dispatch(MyApp.Registry, "topic1", _) -> nil; (MyApp.Registry, "topic2", _) -> nil
 ```
+
+## Caller
+
+Capture `lists:foldl/3` calls, but only when it is not called by the `sync` application.
+(Sync recompiles and reloads your Erlang code on-the-fly, and calls `lists:foldl/3` periodically).
+
+Note that the `caller()` action-function can only be used in the match-spec body, but there we cannot use pattern matching or if/case statements, so `andalso` to the rescue.
+
+```erlang
+lists:foldl(_,_,_) -> element(1,caller()) =:= sync_scanner andalso message(false)
+```
